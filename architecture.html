@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LogSentinel Architecture</title>
+<style>
+  body { margin: 0; background: #0b1120; font-family: 'DM Sans', 'Segoe UI', sans-serif; display: flex; justify-content: center; padding: 40px 20px; }
+  svg { max-width: 900px; width: 100%; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 900 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(99,179,237,0.6)"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(72,187,120,0.6)"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="rgba(252,129,129,0.6)"/>
+    </marker>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="640" fill="#0b1120"/>
+
+  <!-- Title -->
+  <text x="450" y="38" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="500">LogSentinel — Architecture Diagram</text>
+  <text x="450" y="58" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="12">Isolation Forest · Log Anomaly Detection · Streamlit</text>
+  <line x1="60" y1="70" x2="840" y2="70" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+  <!-- ═══ LAYER 1: USER ═══ -->
+  <rect x="370" y="85" width="160" height="50" rx="10" fill="#0f1a2e" stroke="rgba(99,179,237,0.4)" stroke-width="1.5"/>
+  <text x="450" y="106" text-anchor="middle" fill="#63b3ed" font-size="11" font-weight="500">👤 USER / RECRUITER</text>
+  <text x="450" y="122" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="10">Browser — Streamlit UI</text>
+
+  <!-- Arrow: User → Sidebar -->
+  <line x1="370" y1="110" x2="270" y2="150" stroke="rgba(99,179,237,0.4)" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4,3"/>
+
+  <!-- ═══ LAYER 2: SIDEBAR CONTROLS ═══ -->
+  <rect x="50" y="150" width="200" height="160" rx="10" fill="#0d1b30" stroke="rgba(99,179,237,0.25)" stroke-width="1"/>
+  <text x="150" y="172" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-weight="500" letter-spacing="0.08em">⚙️  SIDEBAR CONTROLS</text>
+  <line x1="70" y1="178" x2="230" y2="178" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="70" y="196" fill="rgba(255,255,255,0.55)" font-size="10">• Log volume (500–5000)</text>
+  <text x="70" y="212" fill="rgba(255,255,255,0.55)" font-size="10">• Anomaly rate (2–25%)</text>
+  <text x="70" y="228" fill="rgba(255,255,255,0.55)" font-size="10">• Contamination (2–20%)</text>
+  <text x="70" y="244" fill="rgba(255,255,255,0.55)" font-size="10">• Random seed</text>
+  <text x="70" y="260" fill="rgba(255,255,255,0.55)" font-size="10">• Service / severity filters</text>
+  <text x="70" y="276" fill="rgba(255,255,255,0.55)" font-size="10">• Live stream toggle</text>
+  <text x="70" y="292" fill="rgba(255,255,255,0.55)" font-size="10">• Anomalies-only toggle</text>
+
+  <!-- Arrow: Sidebar → Generator -->
+  <line x1="250" y1="230" x2="320" y2="230" stroke="rgba(99,179,237,0.5)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ═══ LAYER 2: LOG GENERATOR ═══ -->
+  <rect x="320" y="155" width="220" height="155" rx="10" fill="#0d1b30" stroke="rgba(246,173,85,0.3)" stroke-width="1.5"/>
+  <text x="430" y="177" text-anchor="middle" fill="#f6ad55" font-size="11" font-weight="500">🗃️  SYNTHETIC LOG GENERATOR</text>
+  <line x1="340" y1="183" x2="520" y2="183" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="340" y="200" fill="rgba(255,255,255,0.5)" font-size="10">@st.cache_data(ttl=60)</text>
+  <text x="340" y="218" fill="rgba(255,255,255,0.55)" font-size="10">• 7 microservices</text>
+  <text x="340" y="234" fill="rgba(255,255,255,0.55)" font-size="10">• Normal msgs (8 templates)</text>
+  <text x="340" y="250" fill="rgba(255,255,255,0.55)" font-size="10">• Anomaly msgs (8 templates)</text>
+  <text x="340" y="266" fill="rgba(255,255,255,0.55)" font-size="10">• Correlated: latency, CPU,</text>
+  <text x="340" y="280" fill="rgba(255,255,255,0.55)" font-size="10">  request size, status code</text>
+  <text x="340" y="296" fill="rgba(255,255,255,0.55)" font-size="10">• is_anomaly_true (ground truth)</text>
+
+  <!-- Arrow: Generator → Isolation Forest -->
+  <line x1="540" y1="230" x2="610" y2="230" stroke="rgba(246,173,85,0.5)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ═══ LAYER 2: ISOLATION FOREST ═══ -->
+  <rect x="610" y="155" width="240" height="155" rx="10" fill="#0d1b30" stroke="rgba(104,211,145,0.3)" stroke-width="1.5"/>
+  <text x="730" y="177" text-anchor="middle" fill="#68d391" font-size="11" font-weight="500">🤖  ISOLATION FOREST MODEL</text>
+  <line x1="630" y1="183" x2="830" y2="183" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="630" y="200" fill="rgba(255,255,255,0.5)" font-size="10">sklearn IsolationForest</text>
+  <text x="630" y="218" fill="rgba(255,255,255,0.55)" font-size="10">Features (5):</text>
+  <text x="640" y="234" fill="rgba(255,255,255,0.45)" font-size="10">• response_time_ms</text>
+  <text x="640" y="250" fill="rgba(255,255,255,0.45)" font-size="10">• request_size_bytes</text>
+  <text x="640" y="266" fill="rgba(255,255,255,0.45)" font-size="10">• cpu_percentage</text>
+  <text x="640" y="282" fill="rgba(255,255,255,0.45)" font-size="10">• log_level (encoded 0/1/2)</text>
+  <text x="640" y="298" fill="rgba(255,255,255,0.45)" font-size="10">• status_code (encoded 0/1)</text>
+
+  <!-- Output tags -->
+  <rect x="630" y="308" width="85" height="18" rx="4" fill="rgba(252,129,129,0.15)" stroke="rgba(252,129,129,0.4)" stroke-width="1"/>
+  <text x="672" y="321" text-anchor="middle" fill="#fc8181" font-size="9">anomaly_pred</text>
+  <rect x="720" y="308" width="80" height="18" rx="4" fill="rgba(246,173,85,0.15)" stroke="rgba(246,173,85,0.4)" stroke-width="1"/>
+  <text x="760" y="321" text-anchor="middle" fill="#f6ad55" font-size="9">anomaly_score</text>
+
+  <!-- Arrow: IF → Dashboard -->
+  <line x1="730" y1="330" x2="730" y2="370" stroke="rgba(72,187,120,0.5)" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Arrow: Generator → Dashboard (filter) -->
+  <line x1="430" y1="310" x2="430" y2="370" stroke="rgba(246,173,85,0.4)" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4,3"/>
+
+  <!-- ═══ LAYER 3: FILTER ═══ -->
+  <rect x="320" y="370" width="530" height="40" rx="8" fill="#0a1830" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <text x="585" y="386" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="10" font-weight="500">FILTER LAYER</text>
+  <text x="585" y="402" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">df[service.isin(sel_services) &amp; severity.isin(sel_severity)]  · anomalies-only toggle</text>
+
+  <!-- Arrow: Filter → Dashboard -->
+  <line x1="585" y1="410" x2="585" y2="440" stroke="rgba(99,179,237,0.4)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ═══ LAYER 4: DASHBOARD ═══ -->
+  <rect x="50" y="440" width="800" height="170" rx="12" fill="#0a1525" stroke="rgba(99,179,237,0.2)" stroke-width="1.5"/>
+  <text x="450" y="462" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="10" font-weight="500" letter-spacing="0.08em">📊  STREAMLIT DASHBOARD — RENDERED OUTPUT</text>
+  <line x1="70" y1="468" x2="830" y2="468" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+
+  <!-- Dashboard components -->
+  <!-- Row 1 -->
+  <rect x="70" y="478" width="140" height="44" rx="6" fill="#0f1a2e" stroke="rgba(99,179,237,0.3)" stroke-width="1"/>
+  <text x="140" y="496" text-anchor="middle" fill="#63b3ed" font-size="9" font-weight="500">KPI CARDS (×5)</text>
+  <text x="140" y="510" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Total · Anomalies</text>
+  <text x="140" y="520" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Critical · Precision · Err%</text>
+
+  <rect x="220" y="478" width="200" height="44" rx="6" fill="#0f1a2e" stroke="rgba(246,173,85,0.3)" stroke-width="1"/>
+  <text x="320" y="496" text-anchor="middle" fill="#f6ad55" font-size="9" font-weight="500">ANOMALY TIMELINE</text>
+  <text x="320" y="510" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">5-min buckets · dual Y-axis</text>
+  <text x="320" y="520" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Volume + Anomalies + Latency</text>
+
+  <rect x="430" y="478" width="160" height="44" rx="6" fill="#0f1a2e" stroke="rgba(104,211,145,0.3)" stroke-width="1"/>
+  <text x="510" y="496" text-anchor="middle" fill="#68d391" font-size="9" font-weight="500">SCATTER PLOT</text>
+  <text x="510" y="510" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Score vs Latency</text>
+  <text x="510" y="520" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Bubble size = CPU%</text>
+
+  <rect x="600" y="478" width="110" height="44" rx="6" fill="#0f1a2e" stroke="rgba(183,148,244,0.3)" stroke-width="1"/>
+  <text x="655" y="496" text-anchor="middle" fill="#b794f4" font-size="9" font-weight="500">BY SERVICE</text>
+  <text x="655" y="510" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Horizontal bar</text>
+  <text x="655" y="520" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Anomalies per svc</text>
+
+  <rect x="720" y="478" width="110" height="44" rx="6" fill="#0f1a2e" stroke="rgba(252,129,129,0.3)" stroke-width="1"/>
+  <text x="775" y="496" text-anchor="middle" fill="#fc8181" font-size="9" font-weight="500">SEVERITY DONUT</text>
+  <text x="775" y="510" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">Critical / Warning</text>
+  <text x="775" y="520" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="8">/ Normal %</text>
+
+  <!-- Row 2 -->
+  <rect x="70" y="530" width="500" height="44" rx="6" fill="#0f1a2e" stroke="rgba(99,179,237,0.2)" stroke-width="1"/>
+  <text x="320" y="548" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-weight="500">LIVE LOG FEED</text>
+  <text x="320" y="562" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="8">80 most recent · color-coded · monospace · scrollable · timestamp | service | level | message | rt | status</text>
+  <text x="320" y="572" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8">Red = Critical · Amber = Warning · Dim = Normal</text>
+
+  <rect x="580" y="530" width="250" height="44" rx="6" fill="#0f1a2e" stroke="rgba(104,211,145,0.2)" stroke-width="1"/>
+  <text x="705" y="548" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-weight="500">LIVE STREAM MODE (toggle)</text>
+  <text x="705" y="562" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="8">15 events · st.empty() placeholder</text>
+  <text x="705" y="572" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="8">400ms delay · millisecond timestamps</text>
+
+  <!-- Footer -->
+  <text x="450" y="626" text-anchor="middle" fill="rgba(255,255,255,0.15)" font-size="10">Kalyan Rachapudi · Observability Portfolio · scikit-learn · Plotly · Streamlit</text>
+</svg>
+</body>
+</html>
